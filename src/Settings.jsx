@@ -151,6 +151,19 @@ export default function Settings({ model, setModel, systemPrompt, setSystemPromp
     fetchTiktokStatus();
   }
 
+  // Only a signed-in admin can start this, so the address is fetched with the login rather than linked to.
+  async function connectGmail() {
+    try {
+      const res = await apiFetch('/auth/gmail/connect', { method: 'POST' });
+      if (!res) return;
+      const body = await res.json();
+      if (!res.ok) throw new Error(body.error);
+      window.location.href = body.url;
+    } catch (e) {
+      showToast(e.message || 'Could not start the Gmail connection.', true);
+    }
+  }
+
   async function disconnectGmail() {
     await apiFetch('/auth/gmail/disconnect', { method: 'POST' });
     fetchGmailStatus();
@@ -262,7 +275,7 @@ export default function Settings({ model, setModel, systemPrompt, setSystemPromp
             </div>
             <div className="integration-action">
               {tiktok.connected
-                ? <button className="btn-disconnect" onClick={disconnectTiktok}>Disconnect</button>
+                ? user?.role === 'admin' && <button className="btn-disconnect" onClick={disconnectTiktok}>Disconnect</button>
                 : <a className="btn-connect" href={`${API_BASE}/auth/tiktok`}>Connect</a>}
             </div>
           </div>
@@ -311,9 +324,9 @@ export default function Settings({ model, setModel, systemPrompt, setSystemPromp
               </div>
             </div>
             <div className="integration-action">
-              {gmail.connected
+              {user?.role === 'admin' && (gmail.connected
                 ? <button className="btn-disconnect" onClick={disconnectGmail}>Disconnect</button>
-                : <a className="btn-connect gmail-btn" href={`${API_BASE}/auth/gmail/connect`}>Connect</a>}
+                : <button className="btn-connect gmail-btn" onClick={connectGmail}>Connect</button>)}
             </div>
           </div>
           {/* Slack */}
