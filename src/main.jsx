@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App.jsx';
 import Login from './Login.jsx';
+import Connect from './Connect.jsx';
 import { getToken, clearToken } from './auth.js';
 import './index.css';
 
@@ -29,7 +30,12 @@ function Root() {
 
   if (!user) return <Login onLogin={u => setUser(u)} />;
 
-  return <App user={user} onLogout={() => { clearToken(); setUser(null); }} />;
+  const logout = () => { clearToken(); setUser(null); };
+
+  // Claude's sign-in lands here (see Connect.jsx).
+  if (window.location.pathname === '/connect') return <Connect user={user} onLogout={logout} />;
+
+  return <App user={user} onLogout={logout} />;
 }
 
 ReactDOM.createRoot(document.getElementById('root')).render(<Root />);
